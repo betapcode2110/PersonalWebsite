@@ -1,0 +1,106 @@
+---
+order: 0
+title: "Fixit n Clean, khi 100% model được tạo bởi AI"
+description: Game mobile 3D thể loại cozy repair, hoàn thành trong 10 ngày làm
+  việc. 100% model và texture được tạo bằng AI, tôi kiểm soát toàn bộ workflow
+  AI, shader bụi bẩn và hiệu năng trên mobile.
+imageSrc: /images/fix-it-n-clean/fixnclean1.webp
+---
+## 🎮 Giới thiệu chung
+
+**Fixit n Clean** là một tựa game mobile 3D thể loại cozy repair: người chơi nhận những món đồ cũ kỹ, bám bụi, tháo rời từng bộ phận, lau sạch rồi lắp lại cho chúng hoạt động như mới.\
+Mỗi món đồ là một "level" với số bước tháo lắp khác nhau, từ chiếc đồng hồ 7 bộ phận cho tới chiếc máy cassette 20 bộ phận.
+
+**Engine:** Unity\
+**Platform:** Mobile\
+**Thời gian:** 10 ngày làm việc, từ lúc có ý tưởng tới bản hiện tại
+
+> Đây chưa phải bản được tối ưu hoàn chỉnh nhất, nhưng nó cho thấy một điều: khi kiểm soát tốt workflow với AI, một game 3D mobile có thể đi từ ý tưởng tới bản chơi được chỉ trong chưa đầy 2 tuần.
+
+<div class="not-prose grid grid-cols-2 gap-4 my-8 max-w-xl mx-auto">
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/fixnclean1.webp" alt="Vintage Watch" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Vintage Watch – 7 bộ phận</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/fixnclean2.webp" alt="Cat Controller" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Cat Controller – 13 bộ phận</figcaption>
+  </figure>
+</div>
+
+- - -
+
+## 🛠️ Vai trò & Đóng góp (Technical Art)
+
+Điểm đặc biệt của dự án: **100% model 3D và texture trong game được tạo bằng AI**, không có model nào làm tay từ đầu. Vai trò của tôi là người cầm lái toàn bộ workflow đó: biến output của AI thành asset dùng được trong game, vừa đẹp mắt vừa chạy mượt trên mobile.
+
+### 1. Làm chủ workflow AI: từ model tới từng chi tiết texture
+
+Nhiều người nghĩ dùng AI tạo model chỉ là "gõ prompt rồi lấy kết quả". Thực tế, output thô của AI hiếm khi dùng ngay được cho game, đặc biệt là một game tháo lắp, nơi người chơi nhìn cận cảnh từng bộ phận.
+
+Tôi kiểm soát workflow AI ở mọi bước:
+
+* **Gen model:** định hướng để AI tạo ra model đúng phong cách, đúng tỉ lệ và đồng nhất giữa các món đồ.
+* **Tách bộ phận:** mỗi món đồ được chia thành các phần có thể tháo rời, với pivot chính xác để gameplay tháo lắp hoạt động tự nhiên.
+* **Texture tới từng chi tiết nhỏ:** không chỉ phần vỏ ngoài, mà cả những chi tiết người chơi chỉ thấy khi đã tháo hết lớp vỏ, như con chip trên bo mạch, đều được tạo bằng AI và giữ chất lượng đồng đều.
+* **Tối ưu cho mobile:** xử lý topology và texture trong Blender trước khi đưa vào Unity, đảm bảo asset nhẹ mà vẫn đẹp.
+
+Nhờ làm chủ được workflow này, tốc độ sản xuất asset nhanh hơn rất nhiều so với quy trình truyền thống, và đó là lý do cả game có thể hoàn thành trong 10 ngày làm việc.
+
+{/* TODO: thêm ảnh con chip trên bo mạch, ví dụ:
+<figure class="not-prose !mx-auto max-w-sm my-8">
+  <img src="/images/fix-it-n-clean/chip.webp" alt="Texture con chip trên bo mạch" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+  <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Texture con chip trên bo mạch, tạo bằng AI</figcaption>
+</figure>
+*/}
+
+<div class="not-prose grid grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/cozyrepair2.webp" alt="Wireframe chiếc cân trong Blender" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Wireframe trong Blender</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/cozyrepair3.webp" alt="Render chiếc cân trong Blender" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Material trong Blender</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/cozyrepair1.webp" alt="Chiếc cân trong game" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Kết quả trong game</figcaption>
+  </figure>
+</div>
+
+### 2. Shader & hiệu ứng bụi bẩn
+
+Cảm giác "đã tay" khi lau sạch một món đồ là cốt lõi của game. Tôi phụ trách shader của các món đồ và hiệu ứng bụi bẩn, rỉ sét bám trên bề mặt, đồng thời làm việc trực tiếp với dev để xây dựng logic xoá bụi khi người chơi lau, sao cho hình ảnh và gameplay khớp với nhau.
+
+**Highlight bằng cubemap:** shader của các món đồ nhận một cubemap để tạo phản chiếu, nhờ đó bề mặt **nhựa** và **kim loại** có những vùng highlight đẹp mắt, làm nổi bật chất liệu khi người chơi xoay và lau món đồ. Dùng cubemap có sẵn thay vì tính phản chiếu realtime giúp chất liệu trông "xịn" mà gần như không tốn thêm chi phí trên mobile.
+
+<div class="not-prose grid grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/fixnclean3.webp" alt="Cassette Player trước khi tháo" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">0/20 – còn nguyên vỏ</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/fixnclean4.webp" alt="Cassette Player đang tháo" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">11/20 – lộ bo mạch</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/fix-it-n-clean/fixnclean5.webp" alt="Cassette Player tháo gần hết" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">12/20 – bụi bẩn và rỉ sét</figcaption>
+  </figure>
+</div>
+
+### 3. Hiệu năng & chất lượng hình ảnh
+
+Mỗi màn chơi có thể có hàng chục bộ phận nằm rải trên bàn cùng lúc, mỗi bộ phận lại mang lớp bụi bẩn riêng. Tôi đảm bảo game vẫn giữ được cái nhìn ấm áp, đẹp mắt của thể loại cozy mà vẫn chạy ổn định trên thiết bị di động.
+
+Kết quả trên **Realme Q3** (Snapdragon 750G, máy tầm trung ra mắt năm 2021):
+
+* Giữ ổn định **60 FPS**
+* Shadow vẫn **rõ nét**, không phải hạ chất lượng bóng đổ
+* Chỉ khoảng **25 SetPass calls** mỗi frame
+
+<figure class="not-prose !mx-auto max-w-sm my-8">
+  <img src="/images/fix-it-n-clean/fixnclean6.webp" alt="Scene bàn làm việc trong Unity" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+  <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic">Scene bàn làm việc trong Unity (wireframe)</figcaption>
+</figure>
