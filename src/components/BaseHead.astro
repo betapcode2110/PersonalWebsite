@@ -1,4 +1,6 @@
 ---
+import profile from '../data/profile.json';
+
 interface Props {
   title: string;
   description?: string;
@@ -8,7 +10,7 @@ interface Props {
 const {
   title,
   description = 'Personal website of hoanhi — Technical Artist / 3D Technical Lead. Writing about tech art, mobile games, and more.',
-  image = '/og-image.png',
+  image = profile.avatarImage,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);

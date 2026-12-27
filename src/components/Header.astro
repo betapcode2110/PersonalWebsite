@@ -19,7 +19,7 @@ const pathname = Astro.url.pathname;
       href="/projects"
       class:list={[
         'text-base font-semibold px-5 py-2 rounded-xl transition-all duration-200 inline-block',
-        pathname === '/projects'
+        pathname.startsWith('/projects')
           ? 'bg-[#dce8f8] text-[#2563eb] -rotate-2'
           : 'text-[#1a1a1a] hover:text-[#6b21a8] hover:bg-[#f3e8ff] hover:-rotate-2',
       ]}
