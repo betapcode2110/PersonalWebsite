@@ -31,6 +31,11 @@ const media = resolveMedia(project.data.videoSrc, project.data.imageSrc);
         Back to projects
       </a>
       
+      {project.data.pubDate && (
+        <time class="block text-sm text-[#6b7280] mb-3" datetime={project.data.pubDate.toISOString()}>
+          {project.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+        </time>
+      )}
       <h1 class="text-3xl font-bold text-[#1a1a1a] mb-4">{project.data.title}</h1>
       {project.data.description && <p class="text-lg text-[#6b7280] leading-relaxed">{project.data.description}</p>}
       
