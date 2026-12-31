@@ -1,0 +1,233 @@
+---
+title: "Cách tôi làm 20 màu phao chỉ với 1 texture mask"
+description: "Chia sẻ cách tôi đổi màu phao bơi trong Unity URP bằng 1 texture mask và 1 con số Color ID, thay vì phải làm 20 texture khác nhau."
+pubDate: 2026-12-29
+tag: "Graphic"
+heroImage: /images/mask-recolor/hero.jpg
+---
+
+5 cái phao trong ảnh trên đang dùng chung 1 mesh, 1 shader và 1 texture. Chúng chỉ khác nhau đúng 1 con số trong material. Trong bài này tôi sẽ đi qua từng bước xem nó được làm như thế nào.
+
+## Vấn đề khi vẽ màu thẳng vào texture
+
+Dưới đây là texture BaseColor của phao màu đỏ. Nhìn thì ổn, nhưng vấn đề là màu sơn, bóng đổ và vệt sáng đều đã bị vẽ chung vào 1 chỗ. Nếu muốn có thêm phao màu xanh thì phải xuất thêm 1 texture nữa, làm 20 màu thì sẽ có 20 texture. Và mỗi lần muốn sửa lại phần bóng thì phải sửa lại cả 20 cái đó.
+
+Vì vậy tôi tách 3 thứ này ra và lưu vào 1 texture mask, còn màu thì để shader tô sau. Như vậy muốn đổi sang màu nào cũng được mà không cần đụng tới texture.
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/basecolor.jpg" alt="Texture phao sọc đỏ trắng có sẵn bóng và vệt sáng" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>BaseColor:</b> màu, bóng và vệt sáng bị vẽ chung với nhau</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/mask.png" alt="Texture mask với các dải xanh lá, vàng, đỏ và tím" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Mask:</b> vẫn dùng UV đó, nhưng mỗi kênh lưu 1 thông tin riêng</figcaption>
+  </figure>
+</div>
+
+## 3 kênh màu trong mask dùng để làm gì
+
+Nhìn mask thì thấy khá nhiều màu, nhưng thật ra mấy màu này không phải là màu của phao. Mỗi kênh R, G, B chỉ là 1 ảnh đen trắng, tách ra xem riêng thì sẽ dễ hiểu hơn:
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/mask_g.png" alt="Kênh G: các sọc dọc đen trắng xen kẽ" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Kênh G:</b> cho biết chỗ nào được tô màu. Trắng là sọc được tô, đen là sọc giữ nguyên màu kem</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/mask_r.png" alt="Kênh R: chuyển sắc xám theo chiều dọc" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Kênh R:</b> phần sáng tối. Trắng là chỗ sáng, đen là chỗ bị khuất, dùng cho cả 2 loại sọc</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/mask_b.png" alt="Kênh B: hai dải vệt sáng mềm trên nền đen" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Kênh B:</b> vệt sáng bóng trên thân phao, để nhìn ra chất nhựa bơm hơi</figcaption>
+  </figure>
+</div>
+
+## Ghép 3 kênh lại trong shader
+
+3 ảnh dưới đây là cùng 1 cái phao, render bằng chính shader này, tôi bật thêm từng kênh một để dễ so sánh.
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/step_g.jpg" alt="Phao sọc đỏ trắng, màu phẳng" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Bước 1, chỉ có kênh G:</b> sọc đã có màu nhưng nhìn còn phẳng, vì mới chỉ có ánh sáng của scene</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/step_r.jpg" alt="Phao sọc đỏ trắng, mép dưới và lòng phao tối hơn" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Bước 2, thêm kênh R:</b> mép dưới và lòng phao tối lại nên nhìn có khối hơn</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/step_b.jpg" alt="Phao sọc đỏ trắng hoàn chỉnh có vệt bóng" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>Bước 3, thêm kênh B:</b> có thêm vệt sáng trên thân, nhìn giống nhựa bơm hơi hơn</figcaption>
+  </figure>
+</div>
+
+Trong project thì phần này được làm bằng Shader Graph, còn nếu viết bằng HLSL thì nó sẽ tương đương như sau:
+
+```hlsl
+float3 mask  = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+
+float3 paint = lerp(cream, palette[_Color_ID], mask.g);              // tô màu cho sọc
+float3 shade = lerp(paint, paint * mask.r, _Shadow_Strength);        // thêm bóng
+float3 color = lerp(shade, white, pow(mask.b, _Highlight_Strength)); // thêm vệt sáng
+```
+
+Phần bóng thì tôi **nhân** với màu sơn, nên phao đỏ sẽ có bóng màu đỏ sẫm, phao tím sẽ có bóng màu tím sẫm, chứ không bị xám đi. Còn vệt sáng thì được lerp về màu **trắng**, nên phao màu nào nhìn cũng bóng như nhau.
+
+Sau đó `color` sẽ được đưa vào sub graph `Lit Basic` (có sẵn trong bộ sample Custom Lighting của Shader Graph) để nhận ánh sáng từ scene.
+
+## Đổi màu bằng Color ID
+
+Bảng màu được viết luôn trong shader bằng 1 Custom Function, material chỉ cần truyền vào số thứ tự của màu:
+
+```hlsl
+float4 colors[21] = { float4(0.216, 0.216, 0.216, 1), c1, c2, /* … */ c20 };
+Out = colors[clamp((int)round(ColorID), 0, 20)];
+```
+
+Ở đây cần `round` vì ColorID là số thực nên có thể bị lệch 1 chút, còn `clamp` là để lỡ có nhập sai ID thì cũng không bị đọc ra ngoài mảng. Riêng ô số 0 tôi để màu xám, nên cứ thấy phao nào màu xám là biết material đó chưa được gán màu.
+
+Mỗi màu là 1 Material Variant của `M_Lifebuoy` và chỉ override đúng `_Color_ID`. Nhờ vậy khi cần chỉnh độ bóng thì chỉ cần chỉnh ở material cha, tất cả các phao còn lại sẽ thay đổi theo.
+
+Đây là 20 màu đang có:
+
+<div class="not-prose grid grid-cols-2 sm:grid-cols-5 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_01.jpg" alt="Phao màu Beige" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>1</b> Beige</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_02.jpg" alt="Phao màu Black" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>2</b> Black</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_03.jpg" alt="Phao màu Blue" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>3</b> Blue</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_04.jpg" alt="Phao màu Brown" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>4</b> Brown</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_05.jpg" alt="Phao màu Champagne" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>5</b> Champagne</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_06.jpg" alt="Phao màu Dark gray" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>6</b> Dark gray</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_07.jpg" alt="Phao màu Dark green" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>7</b> Dark green</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_08.jpg" alt="Phao màu Dark red" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>8</b> Dark red</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_09.jpg" alt="Phao màu Gray" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>9</b> Gray</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_10.jpg" alt="Phao màu Green" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>10</b> Green</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_11.jpg" alt="Phao màu Greenish" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>11</b> Greenish</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_12.jpg" alt="Phao màu Lilac" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>12</b> Lilac</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_13.jpg" alt="Phao màu Orange" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>13</b> Orange</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_14.jpg" alt="Phao màu Orangish" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>14</b> Orangish</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_15.jpg" alt="Phao màu Pink" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>15</b> Pink</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_16.jpg" alt="Phao màu Purple" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>16</b> Purple</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_17.jpg" alt="Phao màu Red" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>17</b> Red</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_18.jpg" alt="Phao màu Turquoise" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>18</b> Turquoise</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_19.jpg" alt="Phao màu White" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>19</b> White</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/id_20.jpg" alt="Phao màu Yellow" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>20</b> Yellow</figcaption>
+  </figure>
+</div>
+
+## 2 thông số cần chỉnh
+
+Thông số đầu tiên là `_Shadow_Strength`, dùng để chỉnh độ đậm của phần bóng vẽ sẵn trong mask. Hiện tại tôi đang để là 0,68, tức là ở chỗ tối nhất của mask thì màu sơn vẫn còn lại 32% độ sáng.
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/sh_0.jpg" alt="Phao không có bóng vẽ sẵn" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>0:</b> nhìn phẳng, sọc trắng bị loá</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/step_b.jpg" alt="Phao với bóng vừa phải" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>0,68:</b> nhìn có khối mà màu vẫn tươi</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/sh_1.jpg" alt="Phao có mép dưới đen" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>1:</b> mép dưới bị đen luôn</figcaption>
+  </figure>
+</div>
+
+Thông số thứ 2 là `_Highlight_Strength`. Cái tên này khá dễ gây hiểu nhầm, vì thật ra nó là **số mũ** của hàm pow. Vì vậy khi tăng lên thì vệt sáng sẽ nhỏ lại và mờ đi, chứ không phải là sáng hơn.
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <figure class="m-0">
+    <img src="/images/mask-recolor/hl_1.jpg" alt="Phao bị bạc màu vì vệt sáng quá rộng" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>1:</b> vệt sáng bị loang rộng, màu phao bị bạc đi</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/step_b.jpg" alt="Phao với vệt sáng gọn" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>3,5:</b> vệt sáng vừa phải, vẫn giữ được màu sơn</figcaption>
+  </figure>
+  <figure class="m-0">
+    <img src="/images/mask-recolor/hl_10.jpg" alt="Phao gần như mất vệt sáng" loading="lazy" class="w-full rounded-xl border border-[#e8e4dc]" />
+    <figcaption class="text-center text-xs text-[#6b7280] mt-2 italic"><b>10:</b> gần như không còn thấy bóng nữa</figcaption>
+  </figure>
+</div>
+
+## Tiết kiệm được bao nhiêu bộ nhớ
+
+Trên Android, mask này được giới hạn ở 512 px, nén ASTC 6×6 và không dùng mipmap. Các con số dưới đây là tôi tính ra từ setting import, chứ chưa phải đo trực tiếp trên máy:
+
+* Dùng 1 mask 512 × 256 cho tất cả các màu: khoảng **58 KB**
+* Nếu làm 20 texture màu riêng, cùng kích thước và cùng kiểu nén: khoảng **1,1 MB**
+
+Ngoài ra khi cần thêm màu mới thì cũng chỉ phải thêm 1 màu vào bảng màu và tạo 1 material variant, không cần làm thêm texture.
+
+## Một vài lỗi dễ gặp
+
+* **Quên tắt sRGB cho mask:** mask là dữ liệu chứ không phải màu, nên cần tắt sRGB trong phần import. Nếu để bật thì Unity sẽ convert lại giá trị, làm cho bóng bị tối hơn và vệt sáng bị nhỏ lại.
+* **Nhầm giữa màu linear và sRGB:** màu viết thẳng trong code là linear, ví dụ số 0,216 ở ô số 0 khi lên màn hình sẽ là màu xám khoảng 50%. Còn màu chọn bằng Color node thì Unity đã tự convert rồi, nên đừng copy số qua lại giữa 2 chỗ này.
+* **Bóng bị đậm quá:** phao nhận cả bóng vẽ sẵn trong mask lẫn ánh sáng của scene. Nếu cả 2 cùng mạnh thì mép dưới sẽ bị đen, giống như ảnh `_Shadow_Strength` = 1 ở trên.
+* **Phao trắng không nên để trắng hoàn toàn:** màu White trong bảng màu thật ra là màu xám nhạt 0,84. Nếu để trắng hẳn thì sẽ rất khó phân biệt với sọc màu kem ở bên cạnh.
+* **Không chèn màu mới vào giữa bảng màu:** material chỉ lưu số chứ không lưu tên màu, nên nếu chèn vào giữa thì tất cả các material phía sau sẽ bị sai màu. Khi cần thêm màu thì cứ thêm vào cuối.
+
+## Dùng cho các object khác
+
+Shader này không chỉ dùng được cho phao. Mấy quả trứng trong cùng scene cũng đang dùng chính shader này, chỉ khác là thay bằng mask của trứng. Nếu bạn có object nào cần đổi nhiều màu thì cũng có thể làm tương tự: vẽ 1 mask 3 kênh, tạo 1 material cha, sau đó mỗi màu chỉ cần đổi Color ID là xong.
